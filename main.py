@@ -32,6 +32,12 @@ def check(line: str) -> None:
         raise SystemExit(f"length {len(line)} outside 1..{MAX_CHARS}")
     if any(ch in line for ch in "\n\r\t"):
         raise SystemExit("entry must be a single line")
+    if any(ord(ch) < 32 or ord(ch) == 127 for ch in line):
+        raise SystemExit("no control characters allowed")
+    try:
+        line.encode("utf-8")
+    except UnicodeEncodeError as exc:
+        raise SystemExit(f"entry must be valid UTF-8: {exc}") from exc
     if line != line.strip() or "  " in line:
         raise SystemExit("no leading/trailing or double spaces")
     if line.startswith(('"', "'")) or line.endswith(('"', "'")):
